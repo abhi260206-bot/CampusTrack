@@ -1,119 +1,77 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // Load roll/course entered on Homepage (or fallback to sample student)
-  const demoRoll = sessionStorage.getItem("demo_roll") || "CT-2418";
-  const demoCourse = sessionStorage.getItem("demo_course") || "BCA";
+  if (!window.CampusStore) return;
+  const store = window.CampusStore;
 
-  const student = {
-    name: demoRoll === "2401001" ? "Aarav Sharma" : "Riya Verma",
-    roll: demoRoll,
-    course: demoCourse,
-    admissionYear: 2024,
-    attendance: 84
-  };
+  const requestedRoll = sessionStorage.getItem("demo_roll") || "CT-2418";
+  const student = store.findByRoll(requestedRoll) || store.findByRoll("CT-2418") || store.loadStudents()[0];
+  if (!student) return;
 
-  // Sample semester data (clearly demo values — NOT official CCSU credits/marks)
-  const semesters = [
-    {
-      label: "2024 · Sem 1",
-      year: "2024",
-      subjects: [
-        { code: "DEMO-101", name: "Programming Fundamentals", marks: 78, credits: 4, gradePoint: 8 },
-        { code: "DEMO-102", name: "Computer Organization", marks: 72, credits: 4, gradePoint: 7 },
-        { code: "DEMO-103", name: "Mathematics I", marks: 81, credits: 4, gradePoint: 8 },
-        { code: "DEMO-104", name: "Business Communication", marks: 76, credits: 3, gradePoint: 8 }
-      ]
-    },
-    {
-      label: "2025 · Sem 2",
-      year: "2025",
-      subjects: [
-        { code: "DEMO-201", name: "Data Structures & C", marks: 83, credits: 4, gradePoint: 8 },
-        { code: "DEMO-202", name: "Operating Systems", marks: 74, credits: 4, gradePoint: 7 },
-        { code: "DEMO-203", name: "Mathematics II", marks: 79, credits: 4, gradePoint: 8 },
-        { code: "DEMO-204", name: "Digital Electronics", marks: 70, credits: 3, gradePoint: 7 }
-      ]
-    },
-    {
-      label: "2026 · Sem 3",
-      year: "2026",
-      subjects: [
-        { code: "DEMO-301", name: "Object-Oriented Programming", marks: 86, credits: 4, gradePoint: 9 },
-        { code: "DEMO-302", name: "Database Management Systems", marks: 80, credits: 4, gradePoint: 8 },
-        { code: "DEMO-303", name: "Web Technologies", marks: 88, credits: 4, gradePoint: 9 },
-        { code: "DEMO-304", name: "Software Engineering", marks: 75, credits: 3, gradePoint: 8 }
-      ]
-    }
-  ];
+  const notFoundBanner = student.roll.toLowerCase() !== requestedRoll.toLowerCase();
+  const attendancePct = store.calcAttendancePercent(student);
+  const cgpi = store.calcCgpi(student);
+  const totalPoints = store.calcAssessmentTotal(student.assessment);
 
-  // Proposed 100-Point Performance Assessment Model
-  const assessment = [
-    { name: "Academic Performance", score: 27, max: 35, color: "#2c6d43", note: "Steady improvement from Sem 1 to Sem 3." },
-    { name: "Attendance", score: 17, max: 20, color: "#3b8c58", note: "84% overall attendance across recorded classes." },
-    { name: "Participation", score: 11, max: 15, color: "#64ae7c", note: "Active in coding labs and class discussions." },
-    { name: "Active Roles", score: 7, max: 10, color: "#8ec69f", note: "Volunteered during college tech seminar." },
-    { name: "Discipline", score: 9, max: 10, color: "#b5dbc0", note: "Timely submissions and lab conduct." },
-    { name: "Behaviour", score: 9, max: 10, color: "#d5eadb", note: "Respectful and cooperative with peers & faculty." }
-  ];
-
-  const achievements = [
-    { title: "College Coding Quiz — Participant", date: "Feb 2026", tag: "Participation", cls: "good" },
-    { title: "Tech Seminar Volunteer", date: "Nov 2025", tag: "Active Role", cls: "neutral" },
-    { title: "Consistent Attendance Recognition", date: "May 2025", tag: "Attendance", cls: "good" }
-  ];
-
-  // ---- Calculate SGPI & CGPI using exact formulas ----
-  function calcSemesterStats(sem) {
-    let totalCredits = 0;
-    let weightedSum = 0;
-    sem.subjects.forEach((sub) => {
-      totalCredits += sub.credits;
-      weightedSum += sub.credits * sub.gradePoint;
-    });
-    const sgpi = totalCredits ? weightedSum / totalCredits : 0;
-    return { totalCredits, sgpi };
-  }
-
-  let overallWeightedSgpi = 0;
-  let overallCredits = 0;
-  semesters.forEach((sem) => {
-    const stats = calcSemesterStats(sem);
-    sem._sgpi = stats.sgpi;
-    sem._credits = stats.totalCredits;
-    overallWeightedSgpi += stats.sgpi * stats.totalCredits;
-    overallCredits += stats.totalCredits;
-  });
-  const cgpi = overallCredits ? overallWeightedSgpi / overallCredits : 0;
-  const totalPoints = assessment.reduce((sum, item) => sum + item.score, 0);
-
-  // ---- Populate Profile & Top Metrics ----
+  // Profile
   document.getElementById("studentName").textContent = student.name;
   document.getElementById("studentRoll").textContent = student.roll;
   document.getElementById("studentCourse").textContent = student.course;
   document.getElementById("studentYear").textContent = student.admissionYear;
-  document.getElementById("profileLine").textContent = `${student.name} · ${student.course} (${student.admissionYear} Batch)`;
+  document.getElementById("profileLine").textContent = notFoundBanner
+    ? `Roll "${requestedRoll}" not found yet — showing sample student ${student.name} (${student.roll}).`
+    : `${student.name} · ${student.course} (${student.admissionYear} Batch)`;
 
+  // Snapshot metrics
   document.getElementById("metricCgpi").textContent = cgpi.toFixed(2);
-  document.getElementById("metricAttendance").textContent = `${student.attendance}%`;
+  document.getElementById("metricAttendance").textContent = `${attendancePct}%`;
   document.getElementById("metricPoints").textContent = totalPoints;
   document.getElementById("summaryCgpi").textContent = cgpi.toFixed(2);
 
-  // ---- Render Donut Chart (Pure CSS Conic Gradient) ----
+  const standingEl = document.getElementById("standingPill");
+  if (standingEl) {
+    if (cgpi >= 8.5) {
+      standingEl.textContent = "Excelling";
+      standingEl.className = "status-pill good";
+    } else if (cgpi >= 7.0) {
+      standingEl.textContent = "On Track";
+      standingEl.className = "status-pill good";
+    } else {
+      standingEl.textContent = "Needs Focus";
+      standingEl.className = "status-pill warn";
+    }
+  }
+
+  // Degree progress (based on recorded semesters out of 6)
+  const semCount = (student.semesters || []).length;
+  const degreePct = Math.min(100, Math.round((semCount / 6) * 100));
+  document.getElementById("degreeProgressText").textContent = `${degreePct}% completed (${semCount}/6 sem)`;
+  document.getElementById("degreeProgressFill").style.width = `${degreePct}%`;
+
+  // 100-Point Assessment Donut Chart
+  const a = student.assessment || {};
+  const assessmentItems = [
+    { name: "Academic Performance", score: Number(a.academic) || 0, max: 35, color: "#2c6d43" },
+    { name: "Attendance", score: Number(a.attendance) || 0, max: 20, color: "#3b8c58" },
+    { name: "Participation", score: Number(a.participation) || 0, max: 15, color: "#64ae7c" },
+    { name: "Active Roles", score: Number(a.activeRoles) || 0, max: 10, color: "#8ec69f" },
+    { name: "Discipline", score: Number(a.discipline) || 0, max: 10, color: "#b5dbc0" },
+    { name: "Behaviour", score: Number(a.behaviour) || 0, max: 10, color: "#d5eadb" }
+  ];
+
   const donut = document.getElementById("assessmentDonut");
   const legend = document.getElementById("assessmentLegend");
   document.getElementById("donutTotal").textContent = totalPoints;
 
-  let currentDeg = 0;
-  const gradientStops = [];
-  assessment.forEach((item) => {
-    const sliceDeg = (item.score / 100) * 360;
-    gradientStops.push(`${item.color} ${currentDeg}deg ${currentDeg + sliceDeg}deg`);
-    currentDeg += sliceDeg;
+  let deg = 0;
+  const stops = [];
+  assessmentItems.forEach((item) => {
+    const slice = (item.score / 100) * 360;
+    stops.push(`${item.color} ${deg}deg ${deg + slice}deg`);
+    deg += slice;
   });
-  // Remaining empty slice out of 100
-  gradientStops.push(`#edf2ee ${currentDeg}deg 360deg`);
-  donut.style.background = `conic-gradient(${gradientStops.join(", ")})`;
+  stops.push(`#edf2ee ${deg}deg 360deg`);
+  donut.style.background = `conic-gradient(${stops.join(", ")})`;
 
-  legend.innerHTML = assessment
+  legend.innerHTML = assessmentItems
     .map(
       (item) => `
       <div class="legend-item">
@@ -124,27 +82,32 @@ document.addEventListener("DOMContentLoaded", () => {
     )
     .join("");
 
-  // ---- Render Attendance Semi-Circle Gauge ----
+  // Attendance Gauge
   const gauge = document.getElementById("attendanceGauge");
-  document.getElementById("gaugePercent").textContent = `${student.attendance}%`;
-  const gaugeDeg = (student.attendance / 100) * 180;
+  document.getElementById("gaugePercent").textContent = `${attendancePct}%`;
+  const gaugeDeg = (Math.min(100, attendancePct) / 100) * 180;
   gauge.style.background = `conic-gradient(from 270deg, #3b8c58 0deg ${gaugeDeg}deg, #e3e9e4 ${gaugeDeg}deg 180deg, transparent 180deg 360deg)`;
 
-  // ---- Render Achievements ----
-  document.getElementById("achievementList").innerHTML = achievements
+  // Achievements
+  const ach = student.achievements && student.achievements.length
+    ? student.achievements
+    : [{ title: "No achievements recorded yet", date: "—", tag: "Pending", cls: "neutral" }];
+
+  document.getElementById("achievementList").innerHTML = ach
     .map(
-      (a) => `
+      (item) => `
       <div class="activity-row">
         <div>
-          <div class="activity-title">${a.title}</div>
-          <div class="muted-xs">${a.date}</div>
+          <div class="activity-title">${item.title}</div>
+          <div class="muted-xs">${item.date}</div>
         </div>
-        <span class="status-pill ${a.cls}">${a.tag}</span>
+        <span class="status-pill ${item.cls || "good"}">${item.tag || "Activity"}</span>
       </div>`
     )
     .join("");
 
-  // ---- Render Semester Tabs & Table ----
+  // Semesters & Dynamic SGPI
+  const semesters = student.semesters || [];
   const semTabs = document.getElementById("semesterTabs");
   semTabs.innerHTML = semesters
     .map(
@@ -155,23 +118,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderSemester(idx) {
     const sem = semesters[idx];
-    document.getElementById("semesterTableBody").innerHTML = sem.subjects
-      .map(
-        (sub) => `
+    if (!sem) return;
+    const stats = store.calcSemesterStats(sem);
+    document.getElementById("semesterTableBody").innerHTML = (sem.subjects || [])
+      .map((sub) => {
+        const gp = sub.gradePoint !== undefined ? sub.gradePoint : store.marksToGradePoint(sub.marks || 0);
+        return `
         <tr>
-          <td><code>${sub.code}</code></td>
+          <td><code>${sub.code || "SUB"}</code></td>
           <td>${sub.name}</td>
-          <td>${sub.marks} / 100</td>
+          <td>${sub.marks} / ${sub.maxMarks || 100}</td>
           <td>${sub.credits}</td>
-          <td><strong>${sub.gradePoint}</strong></td>
-        </tr>`
-      )
+          <td><strong>${gp}</strong></td>
+        </tr>`;
+      })
       .join("");
-    document.getElementById("selectedSgpi").textContent = sem._sgpi.toFixed(2);
-    document.getElementById("selectedCredits").textContent = sem._credits;
+    document.getElementById("selectedSgpi").textContent = stats.sgpi.toFixed(2);
+    document.getElementById("selectedCredits").textContent = stats.totalCredits;
   }
 
-  renderSemester(semesters.length - 1);
+  if (semesters.length) renderSemester(semesters.length - 1);
 
   semTabs.querySelectorAll(".sem-tab").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -181,38 +147,36 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   });
 
-  // ---- Render Assessment Explanation ----
-  document.getElementById("assessmentExplainList").innerHTML = assessment
+  // Assessment explanation notes
+  const explainNote = a.explanation || "Updated by authorized teacher.";
+  document.getElementById("assessmentExplainList").innerHTML = assessmentItems
     .map(
       (item) => `
       <div class="explain-row">
         <div>
           <strong>${item.name}</strong>
-          <div class="muted-xs">${item.note}</div>
+          <div class="muted-xs">${explainNote}</div>
         </div>
         <span class="status-pill good">${item.score} / ${item.max}</span>
       </div>`
     )
     .join("");
 
-  // ---- Render Academic History Timeline (2024 - 2026) ----
+  // Timeline
   document.getElementById("academicTimeline").innerHTML = semesters
-    .map(
-      (sem) => `
+    .map((sem) => {
+      const st = store.calcSemesterStats(sem);
+      return `
       <div class="timeline-item">
         <div class="timeline-dot"></div>
         <div class="timeline-content">
-          <strong>${sem.label}</strong> — Sample SGPI: <strong>${sem._sgpi.toFixed(2)}</strong> (${sem._credits} demo credits)
+          <strong>${sem.label}</strong> — SGPI: <strong>${st.sgpi.toFixed(2)}</strong> (${st.totalCredits} demo credits)
         </div>
-      </div>`
-    )
+      </div>`;
+    })
     .join("");
 
-  // ---- Download PDF Button (clean printable report) ----
+  // Print PDF
   const pdfBtn = document.getElementById("downloadPdfBtn");
-  if (pdfBtn) {
-    pdfBtn.addEventListener("click", () => {
-      window.print();
-    });
-  }
+  if (pdfBtn) pdfBtn.addEventListener("click", () => window.print());
 });
