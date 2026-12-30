@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Teacher Login — CampusTrack</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Tree & Falling Leaves Background -->
+  <div class="bg-scene" aria-hidden="true">
+    <div class="leaf-layer" id="leafLayer"></div>
+    <svg class="bg-tree" viewBox="0 0 360 440" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M235 440 C228 360, 222 290, 212 225 C206 185, 196 150, 188 125" stroke="#8fb39b" stroke-width="14" stroke-linecap="round"/>
+      <path d="M214 250 C180 225, 145 215, 118 205" stroke="#8fb39b" stroke-width="7" stroke-linecap="round"/>
+      <path d="M208 215 C242 188, 275 175, 298 165" stroke="#8fb39b" stroke-width="6" stroke-linecap="round"/>
+      <path d="M222 315 C255 292, 286 286, 305 280" stroke="#8fb39b" stroke-width="6" stroke-linecap="round"/>
+      <path d="M218 295 C185 278, 152 272, 130 268" stroke="#8fb39b" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="190" cy="110" r="78" fill="#c7e2cf"/>
+      <circle cx="122" cy="175" r="64" fill="#b7d9c2"/>
+      <circle cx="272" cy="155" r="68" fill="#cbe5d3"/>
+      <circle cx="158" cy="230" r="52" fill="#d3e9da"/>
+      <circle cx="268" cy="240" r="58" fill="#bfdec9"/>
+      <circle cx="205" cy="165" r="66" fill="#d9ede0"/>
+      <circle cx="105" cy="128" r="44" fill="#d6ebdc"/>
+      <circle cx="298" cy="108" r="40" fill="#d9ede0"/>
+    </svg>
+  </div>
+
+  <!-- Header / Navigation (Exact 5 Sections) -->
+  <header class="site-header">
+    <div class="container nav-wrapper">
+      <a href="index.html" class="brand" aria-label="CampusTrack Home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </span>
+        <span class="brand-name">Campus<span>Track</span></span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="main-nav" id="mainNav">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="rankings.html" class="nav-link">Rankings</a>
+        <a href="teacher-login.html" class="nav-link active">Teacher Login</a>
+        <a href="contacts.html" class="nav-link">Contacts</a>
+        <a href="about.html" class="nav-link">About &amp; Help</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-main">
+    <!-- ========== LOGIN VIEW ========== -->
+    <section id="loginView" class="login-wrapper">
+      <div class="card login-card">
+        <span class="badge-soft">Authorized Faculty Only</span>
+        <h1>Teacher Login</h1>
+        <p class="login-sub">Sign in to manage student records, assessments, and verified uploads. Public registration is disabled.</p>
+
+        <form id="teacherLoginForm" class="stack-form" novalidate>
+          <div class="form-group">
+            <label for="teacherEmail">Official Email</label>
+            <input type="email" id="teacherEmail" placeholder="teacher@campustrack.edu" required />
+          </div>
+
+          <div class="form-group">
+            <label for="teacherPassword">Password</label>
+            <input type="password" id="teacherPassword" placeholder="Enter your password" required />
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-full">Sign In to Dashboard</button>
+        </form>
+
+        <div id="loginMessage" class="form-message" hidden></div>
+
+        <div class="demo-creds">
+          <strong>Prototype Demo Login (Simulated):</strong><br />
+          Email: <code>teacher@campustrack.edu</code> · Password: <code>demo123</code><br />
+          <span class="muted-xs">Real password hashing &amp; session security will run on Java Servlets + MySQL later.</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== TEACHER DASHBOARD VIEW ========== -->
+    <section id="dashboardView" hidden>
+      <div class="dash-topbar">
+        <div>
+          <span class="badge-soft">Faculty Workspace · Demo Mode</span>
+          <h1>Teacher Dashboard</h1>
+          <p class="dash-sub">Signed in as <strong id="teacherNameLabel">Prof. Ananya Sharma</strong> (BCA Department)</p>
+        </div>
+        <button type="button" id="logoutBtn" class="btn btn-outline">Log Out</button>
+      </div>
+
+      <!-- 3 Clean Overview Stat Cards -->
+      <div class="stats-grid">
+        <div class="card stat-card">
+          <div class="stat-value" id="statTotalStudents">14</div>
+          <div class="stat-label">Total Students</div>
+          <span class="status-pill neutral">BCA Batch</span>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-value" id="statRecordsUpdated">11</div>
+          <div class="stat-label">Records Updated</div>
+          <span class="status-pill good">Verified</span>
+        </div>
+        <div class="card stat-card">
+          <div class="stat-value" id="statPendingRecords">3</div>
+          <div class="stat-label">Pending Records</div>
+          <span class="status-pill warn">Needs Review</span>
+        </div>
+      </div>
+
+      <!-- Four Main Action Tabs -->
+      <div class="action-tabs" role="tablist" aria-label="Teacher Actions">
+        <button class="tab-btn active" data-tab="uploadPanel">1. Upload Results</button>
+        <button class="tab-btn" data-tab="manualPanel">2. Manual Entry</button>
+        <button class="tab-btn" data-tab="scannerPanel">3. Admit Card Scanner</button>
+        <button class="tab-btn" data-tab="editPanel">4. Edit Records</button>
+      </div>
+
+      <!-- Panel 1: Upload Student Results -->
+      <div class="card action-panel active" id="uploadPanel">
+        <div class="card-header">
+          <h2>Upload Student Results</h2>
+          <p>Select a result file to extract preview data. Teachers review all entries before saving.</p>
+        </div>
+
+        <div class="upload-zone">
+          <input type="file" id="resultFileInput" accept=".csv,.xlsx,.pdf,.txt" />
+          <p class="muted-xs">Supported preview formats: CSV, PDF, XLSX (simulated extraction in prototype).</p>
+        </div>
+
+        <button type="button" id="extractResultsBtn" class="btn btn-primary" style="margin-top: 14px;">
+          Preview Extracted Data
+        </button>
+
+        <div id="extractedPreview" class="preview-box" hidden>
+          <h3>Extracted Preview — Review Before Saving</h3>
+          <div class="mini-table-wrap">
+            <table class="mini-table">
+              <thead>
+                <tr>
+                  <th>Roll No.</th>
+                  <th>Subject</th>
+                  <th>Marks</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>2401001</td>
+                  <td>DEMO-301 Data Structures</td>
+                  <td>84 / 100</td>
+                  <td><span class="status-pill good">Ready</span></td>
+                </tr>
+                <tr>
+                  <td>CT-2418</td>
+                  <td>DEMO-302 DBMS</td>
+                  <td>76 / 100</td>
+                  <td><span class="status-pill good">Ready</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <button type="button" id="saveExtractedBtn" class="btn btn-primary" style="margin-top: 14px;">
+            Approve &amp; Save Demo Records
+          </button>
+        </div>
+        <div id="uploadMessage" class="form-message" hidden></div>
+      </div>
+
+      <!-- Panel 2: Enter Information Manually (Smart Auto-Calculations) -->
+      <div class="card action-panel" id="manualPanel">
+        <div class="card-header">
+          <h2>Enter Information Manually</h2>
+          <p>Enter raw days and subject marks—percentages, fixed credits, SGPI, and score caps are handled automatically.</p>
+        </div>
+
+        <form id="manualEntryForm" class="manual-grid" novalidate>
+          <!-- Basic Student Info -->
+          <div class="form-group">
+            <label for="mRoll">Roll Number</label>
+            <input type="text" id="mRoll" placeholder="e.g. CT-2418" required />
+          </div>
+          <div class="form-group">
+            <label for="mSemester">Semester</label>
+            <select id="mSemester">
+              <option value="Sem 1">Semester 1</option>
+              <option value="Sem 2">Semester 2</option>
+              <option value="Sem 3" selected>Semester 3</option>
+              <option value="Sem 4">Semester 4</option>
+            </select>
+          </div>
+
+          <!-- Smart Attendance Calculator -->
+          <div class="assess-divider full-row">
+            <span>Attendance (Auto-Calculated)</span>
+            <strong id="attendanceCalcBadge">0% · Auto Score: 0 / 20</strong>
+          </div>
+
+          <div class="form-group">
+            <label for="daysOpen">Total Days College Opened</label>
+            <input type="number" id="daysOpen" min="0" max="365" placeholder="e.g. 90" />
+          </div>
+          <div class="form-group">
+            <label for="daysAttended">Days Student Attended</label>
+            <input type="number" id="daysAttended" min="0" max="365" placeholder="e.g. 76" />
+          </div>
+
+          <!-- Subjects with Fixed Syllabus Credits -->
+          <div class="assess-divider full-row">
+            <span>Subjects &amp; Marks (Max 100 each · Demo Fixed Credits)</span>
+            <strong id="liveSgpiBadge">SGPI: 0.00</strong>
+          </div>
+
+          <div class="full-row">
+            <div class="subject-entry-list" id="subjectEntryList"></div>
+            <button type="button" id="addSubjectBtn" class="btn-small" style="margin-top: 10px;">
+              + Add Another Subject
+            </button>
+          </div>
+
+          <div class="form-group full-row">
+            <label for="mAchievement">Achievement / Activity (optional)</label>
+            <input type="text" id="mAchievement" placeholder="e.g. Coding Club Volunteer" />
+          </div>
+
+          <!-- Proposed 100-Point Performance Assessment -->
+          <div class="assess-divider full-row">
+            <span>Proposed 100-Point Performance Assessment</span>
+            <strong id="assessTotalPreview">Total: 0 / 100</strong>
+          </div>
+
+          <div class="form-group">
+            <label for="scoreAcademic">Academic Performance (max 35)</label>
+            <input type="number" class="assess-input" id="scoreAcademic" min="0" max="35" value="0" />
+          </div>
+          <div class="form-group">
+            <label for="scoreAttendance">Attendance Score (auto, max 20)</label>
+            <input type="number" class="assess-input" id="scoreAttendance" min="0" max="20" value="0" />
+          </div>
+          <div class="form-group">
+            <label for="scoreParticipation">Participation (max 15)</label>
+            <input type="number" class="assess-input" id="scoreParticipation" min="0" max="15" value="0" />
+          </div>
+          <div class="form-group">
+            <label for="scoreRoles">Active Roles (max 10)</label>
+            <input type="number" class="assess-input" id="scoreRoles" min="0" max="10" value="0" />
+          </div>
+          <div class="form-group">
+            <label for="scoreDiscipline">Discipline (max 10)</label>
+            <input type="number" class="assess-input" id="scoreDiscipline" min="0" max="10" value="0" />
+          </div>
+          <div class="form-group">
+            <label for="scoreBehaviour">Behaviour (max 10)</label>
+            <input type="number" class="assess-input" id="scoreBehaviour" min="0" max="10" value="0" />
+          </div>
+
+          <div class="form-group full-row">
+            <label for="mExplanation">Score Explanation (shown to student)</label>
+            <textarea id="mExplanation" rows="2" placeholder="Briefly explain how the assessment points were awarded..."></textarea>
+          </div>
+
+          <div class="full-row">
+            <button type="submit" class="btn btn-primary">Save Student Record (Demo)</button>
+          </div>
+        </form>
+        <div id="manualMessage" class="form-message" hidden></div>
+      </div>
+
+      <!-- Panel 3: Admit Card Scanner (Simulated OCR) -->
+      <div class="card action-panel" id="scannerPanel">
+        <div class="card-header">
+          <h2>Admit Card Scanner (OCR Interface)</h2>
+          <p>Upload one or more admit card PDFs or images to simulate text extraction and duplicate checks.</p>
+        </div>
+
+        <div class="notice-banner">
+          <strong>Important:</strong> OCR extraction does <em>not</em> prove document authenticity or academic results. Teacher verification is always required before saving. Planned backend uses <strong>Tesseract OCR / Tess4J</strong>.
+        </div>
+
+        <div class="upload-zone">
+          <input type="file" id="admitCardInput" accept=".pdf,image/*" multiple />
+          <p class="muted-xs">Select one or multiple PDF / image files.</p>
+        </div>
+
+        <button type="button" id="runOcrBtn" class="btn btn-primary" style="margin-top: 14px;">
+          Run Simulated OCR Scan
+        </button>
+
+        <div id="ocrResults" class="preview-box" hidden>
+          <h3>Review &amp; Verify Extracted Details</h3>
+          <div class="ocr-grid">
+            <div class="form-group">
+              <label>Detected Student Name</label>
+              <input type="text" id="ocrName" value="Riya Verma" />
+            </div>
+            <div class="form-group">
+              <label>Detected Roll Number</label>
+              <input type="text" id="ocrRoll" value="2401006" />
+            </div>
+            <div class="form-group">
+              <label>Course &amp; Batch</label>
+              <input type="text" id="ocrCourse" value="BCA (2024)" />
+            </div>
+            <div class="form-group">
+              <label>Duplicate Check</label>
+              <div class="status-pill warn" style="align-self: flex-start; margin-top: 8px;">Possible Match Found · Review</div>
+            </div>
+          </div>
+          <button type="button" id="approveOcrBtn" class="btn btn-primary" style="margin-top: 14px;">
+            Verify &amp; Approve Record
+          </button>
+        </div>
+        <div id="ocrMessage" class="form-message" hidden></div>
+      </div>
+
+      <!-- Panel 4: Edit Existing Student Records -->
+      <div class="card action-panel" id="editPanel">
+        <div class="card-header">
+          <h2>Edit Existing Student Records</h2>
+          <p>Search for a student, update their academic status, and keep a simple audit trail.</p>
+        </div>
+
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label for="studentSearch">Search by Name or Roll Number</label>
+          <input type="text" id="studentSearch" placeholder="e.g. Aarav or CT-2418" />
+        </div>
+
+        <div class="student-edit-list" id="studentEditList"></div>
+
+        <div class="history-box">
+          <h3>Recent Update History</h3>
+          <ul id="updateHistoryList" class="history-list">
+            <li><strong>2401001 · Aarav S.</strong> — Attendance updated to 92% (Demo log)</li>
+            <li><strong>CT-2409</strong> — Sem 2 grades verified (Demo log)</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-content">
+      <p>&copy; <span id="currentYear"></span> CampusTrack · College Student Performance Portal</p>
+      <p class="footer-note">Frontend showcase prototype using sample data. Hosting &amp; Java/MySQL backend planned for deployment.</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/teacher.js"></script>
+</body>
+</html>

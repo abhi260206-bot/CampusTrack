@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard — CampusTrack</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- Tree & Falling Leaves Background -->
+  <div class="bg-scene no-print" aria-hidden="true">
+    <div class="leaf-layer" id="leafLayer"></div>
+    <svg class="bg-tree" viewBox="0 0 360 440" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M235 440 C228 360, 222 290, 212 225 C206 185, 196 150, 188 125" stroke="#8fb39b" stroke-width="14" stroke-linecap="round"/>
+      <path d="M214 250 C180 225, 145 215, 118 205" stroke="#8fb39b" stroke-width="7" stroke-linecap="round"/>
+      <path d="M208 215 C242 188, 275 175, 298 165" stroke="#8fb39b" stroke-width="6" stroke-linecap="round"/>
+      <path d="M222 315 C255 292, 286 286, 305 280" stroke="#8fb39b" stroke-width="6" stroke-linecap="round"/>
+      <path d="M218 295 C185 278, 152 272, 130 268" stroke="#8fb39b" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="190" cy="110" r="78" fill="#c7e2cf"/>
+      <circle cx="122" cy="175" r="64" fill="#b7d9c2"/>
+      <circle cx="272" cy="155" r="68" fill="#cbe5d3"/>
+      <circle cx="158" cy="230" r="52" fill="#d3e9da"/>
+      <circle cx="268" cy="240" r="58" fill="#bfdec9"/>
+      <circle cx="205" cy="165" r="66" fill="#d9ede0"/>
+      <circle cx="105" cy="128" r="44" fill="#d6ebdc"/>
+      <circle cx="298" cy="108" r="40" fill="#d9ede0"/>
+    </svg>
+  </div>
+
+  <!-- Header / Navigation (Exact 5 Sections) -->
+  <header class="site-header no-print">
+    <div class="container nav-wrapper">
+      <a href="index.html" class="brand" aria-label="CampusTrack Home">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+            <path d="M2 17l10 5 10-5"/>
+            <path d="M2 12l10 5 10-5"/>
+          </svg>
+        </span>
+        <span class="brand-name">Campus<span>Track</span></span>
+      </a>
+
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+        <span></span>
+        <span></span>
+        <span></span>
+      </button>
+
+      <nav class="main-nav" id="mainNav">
+        <a href="index.html" class="nav-link">Home</a>
+        <a href="rankings.html" class="nav-link">Rankings</a>
+        <a href="teacher-login.html" class="nav-link">Teacher Login</a>
+        <a href="contacts.html" class="nav-link">Contacts</a>
+        <a href="about.html" class="nav-link">About &amp; Help</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container page-main student-dash">
+    <!-- Top Dashboard Header + Download PDF button -->
+    <div class="dash-topbar">
+      <div>
+        <span class="badge-soft">Verified Preview · Sample Student Data</span>
+        <h1>Student Overview</h1>
+        <p class="dash-sub" id="profileLine">Loading profile...</p>
+      </div>
+      <button type="button" id="downloadPdfBtn" class="btn btn-primary no-print">
+        Download PDF
+      </button>
+    </div>
+
+    <!-- Student Profile Strip -->
+    <section class="card profile-strip">
+      <div class="profile-item">
+        <span class="p-label">Student Name</span>
+        <strong id="studentName">Riya Verma</strong>
+      </div>
+      <div class="profile-item">
+        <span class="p-label">Roll Number</span>
+        <strong id="studentRoll">CT-2418</strong>
+      </div>
+      <div class="profile-item">
+        <span class="p-label">Course</span>
+        <strong id="studentCourse">BCA</strong>
+      </div>
+      <div class="profile-item">
+        <span class="p-label">Admission Year</span>
+        <strong id="studentYear">2024</strong>
+      </div>
+    </section>
+
+    <!-- Row 1: Reference-Inspired Overview Grid -->
+    <div class="overview-grid">
+      <!-- Left Card: Key Metrics & Progress -->
+      <section class="card">
+        <div class="ov-card-head">
+          <h2>Academic Snapshot</h2>
+          <span class="status-pill good" id="standingPill">On Track</span>
+        </div>
+
+        <div class="big-metrics">
+          <div class="big-metric">
+            <div class="metric-num" id="metricCgpi">0.00</div>
+            <div class="metric-lbl">Overall CGPI</div>
+          </div>
+          <div class="big-metric">
+            <div class="metric-num" id="metricAttendance">84%</div>
+            <div class="metric-lbl">Attendance</div>
+          </div>
+          <div class="big-metric">
+            <div class="metric-num" id="metricPoints">0</div>
+            <div class="metric-lbl">Points / 100</div>
+          </div>
+        </div>
+
+        <div class="progress-block">
+          <div class="progress-meta">
+            <span>Degree Progress (Sample 6 Semesters)</span>
+            <strong id="degreeProgressText">50% completed</strong>
+          </div>
+          <div class="progress-bar-lg">
+            <div class="progress-fill-lg" id="degreeProgressFill" style="width: 50%"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Card: 100-Point Assessment Donut Chart -->
+      <section class="card">
+        <div class="ov-card-head">
+          <h2>Performance Assessment</h2>
+          <span class="pill-tag">Proposed / 100</span>
+        </div>
+
+        <div class="donut-layout">
+          <div class="donut-ring" id="assessmentDonut">
+            <div class="donut-hole">
+              <strong id="donutTotal">0</strong>
+              <span>/ 100</span>
+            </div>
+          </div>
+
+          <div class="donut-legend" id="assessmentLegend"></div>
+        </div>
+        <p class="tiny-note">
+          Proposed CampusTrack assessment model (separate from official CCSU grading rules).
+        </p>
+      </section>
+    </div>
+
+    <!-- Row 2: Attendance Gauge + Achievements -->
+    <div class="overview-grid">
+      <!-- Attendance Semi-Circle Gauge -->
+      <section class="card">
+        <div class="ov-card-head">
+          <h2>Attendance Summary</h2>
+          <span class="status-pill good">Above 75%</span>
+        </div>
+
+        <div class="gauge-wrap">
+          <div class="semi-gauge" id="attendanceGauge">
+            <div class="semi-gauge-inner">
+              <strong id="gaugePercent">84%</strong>
+              <span>Overall</span>
+            </div>
+          </div>
+          <div class="gauge-side">
+            <div class="gauge-status-title">Consistent</div>
+            <p class="muted-xs">Meets the typical college attendance threshold across recorded semesters (sample data).</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Achievements & Participation -->
+      <section class="card">
+        <div class="ov-card-head">
+          <h2>Achievements &amp; Activities</h2>
+          <span class="pill-tag">2024 – 2026</span>
+        </div>
+
+        <div class="activity-list" id="achievementList"></div>
+      </section>
+    </div>
+
+    <!-- Row 3: Semester-Wise Academic Records (Calculated SGPI & CGPI) -->
+    <section class="card">
+      <div class="ov-card-head wrap-head">
+        <div>
+          <h2>Semester-Wise Results</h2>
+          <p class="ranking-sub">Sample demonstration values only — SGPI &amp; CGPI calculated dynamically.</p>
+        </div>
+        <div class="sem-tabs no-print" id="semesterTabs"></div>
+      </div>
+
+      <div class="mini-table-wrap">
+        <table class="mini-table">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Subject Name</th>
+              <th>Marks</th>
+              <th>Credits</th>
+              <th>Grade Pt</th>
+            </tr>
+          </thead>
+          <tbody id="semesterTableBody"></tbody>
+        </table>
+      </div>
+
+      <div class="sgpi-summary-bar">
+        <div>
+          <span class="p-label">Selected Semester SGPI</span>
+          <strong id="selectedSgpi">0.00</strong>
+        </div>
+        <div>
+          <span class="p-label">Semester Credits</span>
+          <strong id="selectedCredits">0</strong>
+        </div>
+        <div>
+          <span class="p-label">Cumulative CGPI</span>
+          <strong id="summaryCgpi">0.00</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Row 4: Assessment Explanation Breakdown -->
+    <section class="card" style="margin-top: 22px;">
+      <div class="ov-card-head">
+        <h2>How Your Assessment Points Were Awarded</h2>
+        <span class="muted-xs">Sample teacher notes</span>
+      </div>
+      <div class="explain-list" id="assessmentExplainList"></div>
+    </section>
+
+    <!-- Row 5: Academic History Timeline (2024 - 2026) -->
+    <section class="card" style="margin-top: 22px;">
+      <div class="ov-card-head">
+        <h2>Academic History (2024 – 2026)</h2>
+        <span class="pill-tag">Timeline</span>
+      </div>
+      <div class="history-timeline" id="academicTimeline"></div>
+    </section>
+
+    <p class="demo-disclaimer">
+      Prototype note: All marks, credits, grades, and scores shown above are sample demonstration data—not official CCSU records. Server-side PDF export is planned with Apache PDFBox.
+    </p>
+  </main>
+
+  <footer class="site-footer no-print">
+    <div class="container footer-content">
+      <p>&copy; <span id="currentYear"></span> CampusTrack · College Student Performance Portal</p>
+      <p class="footer-note">Frontend showcase prototype using sample data. Hosting &amp; Java/MySQL backend planned for deployment.</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js"></script>
+  <script src="js/student-dashboard.js"></script>
+</body>
+</html>
